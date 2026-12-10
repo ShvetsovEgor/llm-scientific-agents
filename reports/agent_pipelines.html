@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пайплайн агентов V1 и V2</title>
+<style>
+  :root {
+    --paper: #f3efe6;
+    --ink: #1c1915;
+    --muted: #5c564c;
+    --line: #d9d1c3;
+    --card: #fffdf8;
+    --program: #3d4f63;
+    --qwen: #8a4b2f;
+    --deepseek: #1f5c4d;
+    --vision: #6b3f72;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.45 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 32px; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .lead { margin: 0 0 22px; max-width: 68ch; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 28px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font: 13px/1.2 ui-sans-serif, system-ui, sans-serif; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .pipelines { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  article {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 8px;
+  }
+  article h2 { margin: 0 0 4px; font-size: 22px; font-weight: 500; }
+  .who { margin: 0 0 16px; color: var(--muted); font: 13px/1.35 ui-sans-serif, system-ui, sans-serif; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li {
+    position: relative;
+    margin: 0 0 14px;
+    padding: 0 0 0 28px;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 18px;
+    bottom: -18px;
+    width: 1px;
+    background: var(--line);
+  }
+  li:last-child::before { display: none; }
+  .n {
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 10px/15px ui-sans-serif, system-ui, sans-serif;
+    text-align: center;
+  }
+  .step {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--program);
+    border-radius: 8px;
+    padding: 10px 12px 11px;
+    background: #fff;
+  }
+  .step.qwen { border-left-color: var(--qwen); }
+  .step.deepseek { border-left-color: var(--deepseek); }
+  .step.vision { border-left-color: var(--vision); }
+  .actor { display: block; font: 600 11px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 3px; }
+  .step.program .actor { color: var(--program); }
+  .step.qwen .actor { color: var(--qwen); }
+  .step.deepseek .actor { color: var(--deepseek); }
+  .step.vision .actor { color: var(--vision); }
+  h3 { margin: 0 0 4px; font-size: 16px; font-weight: 500; }
+  p { margin: 0; font: 14px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  .out {
+    margin-top: 4px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #efeae1;
+    font: 14px/1.4 ui-sans-serif, system-ui, sans-serif;
+  }
+  footer { margin-top: 22px; color: var(--muted); font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; max-width: 80ch; }
+  @media (max-width: 800px) {
+    .pipelines { grid-template-columns: 1fr; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Как идут V1 и V2</h1>
+  <p class="lead">Оба агента ищут доказательства внутри одной статьи и возвращают один из четырёх вердиктов. Эталон им не показывают. V1 всегда делает два вызова маленькой модели. V2 останавливается, когда фрагментов достаточно, но не позже четвёртого поиска.</p>
+  <div class="legend">
+    <span><i class="dot" style="background:#3d4f63"></i>программа</span>
+    <span><i class="dot" style="background:#8a4b2f"></i>Qwen 0.5B</span>
+    <span><i class="dot" style="background:#1f5c4d"></i>DeepSeek-v4.1-flash</span>
+    <span><i class="dot" style="background:#6b3f72"></i>Qwen3.6, рисунок</span>
+  </div>
+  <div class="pipelines">
+    <article aria-label="Пайплайн агента V1">
+      <h2>V1 · Qwen 0.5B</h2>
+      <p class="who">Локально, CPU, float32, жадный вывод. Команда <code>--method agent</code>.</p>
+      <ol>
+        <li>
+          <span class="n">1</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Разобрать утверждение</h3>
+            <p>Достаёт числа, имена, признаки сравнения и причинного вывода. Русские слова поиск потом отбрасывает.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Один поиск BM25, 5 блоков</h3>
+            <p>Ранжирует всю статью. Таблица с числами или сравнением получает ×1,25. Раздел References получает ×0,55.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <div class="step qwen">
+            <span class="actor">Qwen 0.5B</span>
+            <h3>Черновик вердикта</h3>
+            <p>Видит 5 блоков, каждый не длиннее 345 токенов. Весь запрос с ответом не больше 2560 токенов. Грамматика требует Yes, Partial, No или Unknown.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">4</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Проверить ссылки и числа</h3>
+            <p>Идентификаторы должны существовать. Число, которого нет в цитате буквально, помечается. Это подсказка, не запрет: оно могло получиться вычитанием.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">5</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Второй поиск, снова до 5 блоков</h3>
+            <p>Запрос строится из имён и слов experiment, results, comparison. Для причинного или широкого утверждения добавляются limitation, ablation, evaluation. Сначала остаются блоки черновика.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">6</span>
+          <div class="step qwen">
+            <span class="actor">Qwen 0.5B</span>
+            <h3>Самопроверка</h3>
+            <p>Получает новую пятёрку, первый вердикт, объяснение и результаты проверки. Ищет число или условие, которое опрокидывает черновик.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="out">В файл пишется ответ второго вызова. В логе остаются оба вызова и отметка, сменился ли вердикт.</p>
+    </article>
+    <article aria-label="Пайплайн агента V2">
+      <h2>V2 · DeepSeek и Qwen3.6</h2>
+      <p class="who">DeepSeek через Yandex AI Studio. Команда <code>--method agent_v2</code>.</p>
+      <ol>
+        <li>
+          <span class="n">1</span>
+          <div class="step deepseek">
+            <span class="actor">DeepSeek</span>
+            <h3>Составить английский запрос</h3>
+            <p>Вердикт здесь запрещён. Сохраняются числа из утверждения. Температура 0,2, не больше 700 токенов. Первый запрос остаётся якорем.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Поиск BM25, 4 новых блока</h3>
+            <p>Уже показанные блоки пропускаются. Со второго шага спереди добавляется якорь. Дополнительного веса таблицам нет. Поисков не больше четырёх.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <div class="step deepseek">
+            <span class="actor">DeepSeek</span>
+            <h3>Хватает ли фрагментов</h3>
+            <p>Температура 0, не больше 1500 токенов. Если хватает, выбирает вердикт и блоки. Если нет, записывает промежуточный вывод и другой запрос, затем шаг 2 повторяется.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">4</span>
+          <div class="step vision">
+            <span class="actor">Qwen3.6</span>
+            <h3>Прочитать рисунок, если он назван</h3>
+            <p>Вызов только при Figure или Fig. в блоке. Из PDF вырезается рисунок, не страница. Сравнение серий можно использовать. Новое число с картинки не доказательство, пока его нет в тексте. Рисунков не больше двух. После заметки DeepSeek смотрит те же блоки снова.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">5</span>
+          <div class="step deepseek">
+            <span class="actor">DeepSeek</span>
+            <h3>Обязательный вердикт</h3>
+            <p>На четвёртом поиске или когда новых блоков нет модель должна выбрать вердикт. Если данных всё ещё нет, ответ insufficient.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">6</span>
+          <div class="step program">
+            <span class="actor">программа</span>
+            <h3>Проверить ссылки и числа</h3>
+            <p>Идентификаторы должны существовать. Число, которого нет в цитате буквально, помечается. Это подсказка, не запрет: оно могло получиться вычитанием.</p>
+          </div>
+        </li>
+        <li>
+          <span class="n">7</span>
+          <div class="step deepseek">
+            <span class="actor">DeepSeek</span>
+            <h3>Самопроверка по цитатам</h3>
+            <p>Видит только выбранные блоки и заметки о рисунках. Температура 0, не больше 1200 токенов. Новый блок добавить нельзя. Вердикт без реального блока программа заменяет на insufficient.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="out">В файл пишется ответ после самопроверки. В логе остаются мысли, запросы, блоки, вызов рисунка и число токенов.</p>
+    </article>
+  </div>
+  <footer>Четыре вердикта одни и те же: warranted, overclaimed, contradicted, insufficient.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{
+  "baseline": {
+    "accuracy": {
+      "num": 5,
+      "den": 6,
+      "value": 0.8333333333333334
+    },
+    "evidence_precision_micro": {
+      "num": 3,
+      "den": 12,
+      "value": 0.25
+    },
+    "evidence_recall_micro": {
+      "num": 3,
+      "den": 19,
+      "value": 0.15789473684210525
+    },
+    "evidence_exact": {
+      "num": 0,
+      "den": 6,
+      "value": 0.0
+    },
+    "confusion_true_by_pred": {
+      "warranted": {
+        "warranted": 5,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "overclaimed": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "contradicted": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "insufficient": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      }
+    },
+    "errors_by_reference_class": {
+      "warranted": 0,
+      "overclaimed": 0,
+      "contradicted": 1,
+      "insufficient": 0
+    },
+    "f1_by_present_class": {
+      "warranted": 0.9090909090909091,
+      "contradicted": 0.0
+    },
+    "macro_f1_present": 0.45454545454545453
+  },
+  "agent": {
+    "accuracy": {
+      "num": 5,
+      "den": 6,
+      "value": 0.8333333333333334
+    },
+    "evidence_precision_micro": {
+      "num": 3,
+      "den": 12,
+      "value": 0.25
+    },
+    "evidence_recall_micro": {
+      "num": 3,
+      "den": 19,
+      "value": 0.15789473684210525
+    },
+    "evidence_exact": {
+      "num": 0,
+      "den": 6,
+      "value": 0.0
+    },
+    "confusion_true_by_pred": {
+      "warranted": {
+        "warranted": 5,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "overclaimed": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "contradicted": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "insufficient": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      }
+    },
+    "errors_by_reference_class": {
+      "warranted": 0,
+      "overclaimed": 0,
+      "contradicted": 1,
+      "insufficient": 0
+    },
+    "f1_by_present_class": {
+      "warranted": 0.9090909090909091,
+      "contradicted": 0.0
+    },
+    "macro_f1_present": 0.45454545454545453
+  }
+}

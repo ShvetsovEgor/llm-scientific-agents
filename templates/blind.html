@@ -1,0 +1,55 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Независимая разметка · SciAudit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122b30;background:#f4f6f5;font:16px/1.48 "Source Sans 3",Arial,sans-serif}
+header{background:#18383d;color:white;padding:19px max(4%,calc((100vw - 1300px)/2));display:flex;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:21px;margin:0} header a{color:#d0ede2} a{color:#166251}.wrap{max-width:1390px;padding:20px 3.5%;margin:auto}
+.tools{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}.tools label{flex:1;min-width:145px}.tools label:nth-child(3){flex:1.4}
+label{display:block;font-weight:600;font-size:14px}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;margin-top:4px;padding:8px 10px;border:1px solid #acbdb9;border-radius:4px;background:white;color:inherit}button{background:white;border:1px solid #99aea7;padding:8px 12px;border-radius:4px;color:#16483a;cursor:pointer}button.primary{background:#185746;color:white;border-color:#185746}.grid{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);gap:18px;align-items:start}.card{background:white;border:1px solid #d6dfdb;border-radius:8px;padding:22px}
+h2{font-size:19px;margin:0 0 11px}h3{font-size:15px;margin:0 0 6px}#claim{font:22px/1.4 Georgia,serif;margin:12px 0}.loc,.help,.count,small{font-size:13px;color:#526960}.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:15px 0}.field{margin:13px 0}
+#blocks{max-height:62vh;overflow:auto;margin-top:12px}.block{padding:10px 4px 14px;border-bottom:1px solid #dce5df}.bt{font:600 13px monospace;margin:0 7px 4px 0;padding:4px 7px}.txt{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42;font-size:14px;margin:3px 0}.sel{background:#e2f2eb}#status{min-height:1.5em;color:#205844}#clock{font-variant-numeric:tabular-nums}details{margin-top:16px;color:#42574d}summary{cursor:pointer}textarea{min-height:87px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}#blocks{max-height:60vh}.card{padding:16px}header{flex-wrap:wrap}}
+</style>
+<header><h1>Независимая разметка утверждений</h1><a href="data/source/xi26b.pdf" target="_blank" rel="noopener">Оригинал PDF ↗</a></header>
+<main class="wrap"><div class="tools">
+<label>Роль<select id="role"><option value="manual">Автор ручной разметки</option><option value="independent">Второй проверяющий</option></select></label>
+<label>Идентификатор участника<input id="person" placeholder="Например, student_01" autocomplete="off"></label>
+<label>Утверждение<select id="which"></select></label>
+</div><div class="grid"><section class="card"><h2 id="cid"></h2><p id="claim" lang="en"></p><p class="loc" id="where"></p>
+<div class="buttons"><button id="timer" type="button">Начать отсчёт</button><span id="clock">00:00</span></div>
+<label class="field">Вердикт<select id="verdict"><option value="">Выберите после чтения</option><option>warranted</option><option>overclaimed</option><option>contradicted</option><option>insufficient</option></select></label>
+<label class="field">ID доказательных фрагментов<input id="evidence" placeholder="Выберите блоки справа или введите ID через пробел"></label>
+<label class="field">Обоснование по статье<textarea id="reason"></textarea></label>
+<div class="buttons"><button id="save" class="primary">Сохранить запись</button><button id="export">Скачать JSONL</button></div><div role="status" id="status"></div><small id="count"></small>
+<details><summary>Четыре вердикта</summary><p><b>warranted</b> — данные подтверждают утверждение в указанной области. <b>overclaimed</b> — данные поддерживают более слабый вывод. <b>contradicted</b> — в статье есть прямой контрпример. <b>insufficient</b> — после поиска данных недостаточно для решения. В последнем случае перечислите, что искали.</p></details>
+<p class="help">Сначала прочитайте первоисточник и проверьте значения. Каждый участник заполняет свою копию самостоятельно. Таймер можно поставить на паузу. Скачайте записи перед закрытием страницы.</p></section>
+<section class="card"><h2>Полный текст по блокам</h2><label>Поиск по тексту, странице или ID<input type="search" id="search" placeholder="WebShop, Table 3, b001…"></label><p class="count" id="hits"></p><div id="blocks"></div><p class="help">Нажатие на ID добавляет или убирает ссылку. Все рисунки доступны в PDF. <a href="https://proceedings.mlr.press/v306/xi26b.html" target="_blank" rel="noopener">Страница издателя ↗</a></p></section></div></main>
+<script id="data" type="application/json">@@JSON@@</script>
+<script>
+"use strict";
+const packet=JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id);
+const getKey=()=>JSON.stringify([$("role").value,$("person").value.trim()]);
+let records={}, runtimes={}, running=null, position=0, storageOK=true, currentOwner=null;
+const ids=()=>Array.from(new Set($("evidence").value.trim().split(/[\s,;]+/).filter(Boolean)));
+const key=()=>packet.inputs[position].instance_id;
+const elapsed=()=> (runtimes[key()]||0)+(running===null?0:(performance.now()-running)/1000);
+function persist(){try{localStorage.setItem("sciaudit1:"+currentOwner,JSON.stringify({records,runtimes}));}catch(_){storageOK=false;}}
+function pause(){if(running!==null){runtimes[key()]=elapsed();running=null;persist();}displayTime();}
+function displayTime(){const s=Math.floor(elapsed());$("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");$("timer").textContent=running===null?"Начать / продолжить":"Пауза";}
+function setOwner(){pause();currentOwner=getKey();records={};runtimes={};try{const old=JSON.parse(localStorage.getItem("sciaudit1:"+currentOwner)||"{}"); records=old.records||{};runtimes=old.runtimes||{};}catch(_){storageOK=false;}load();}
+function render(){
+ const q=$("search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const visible=packet.paper.blocks.filter(b=>{const s=[b.bid,b.page,b.label||"",b.section,b.text].join(" ").toLowerCase();return q.every(t=>s.includes(t));});
+ $("hits").textContent=visible.length+" из "+packet.paper.blocks.length+" блоков";const root=$("blocks");root.replaceChildren();const selected=new Set(ids());
+ for(const b of visible){const div=document.createElement("section");div.className="block";const bt=document.createElement("button");bt.type="button";bt.className="bt"+(selected.has(b.bid)?" sel":"");bt.textContent=b.bid;bt.onclick=()=>{const v=new Set(ids());v.has(b.bid)?v.delete(b.bid):v.add(b.bid);$("evidence").value=Array.from(v).join(" ");render();};div.appendChild(bt);
+ const meta=document.createElement("small");meta.textContent="с. "+b.page+" · "+b.section+(b.label?" · "+b.label:"");div.appendChild(meta);const txt=document.createElement("p");txt.className="txt";txt.textContent=b.text;div.appendChild(txt);root.appendChild(div);}
+}
+function load(){const r=packet.inputs[position],a=records[key()]||{};$("cid").textContent=r.instance_id;$("claim").textContent=r.claim.text;$("where").textContent=r.claim.source_location;$("verdict").value=a.verdict||"";$("reason").value=a.rationale||"";$("evidence").value=(a.supporting_eids||[]).join(" ");$("search").value="";$("status").textContent="";$("count").textContent="Сохранено "+Object.keys(records).length+" из "+packet.inputs.length;render();displayTime();}
+function save(){const who=$("person").value.trim(),v=$("verdict").value,es=ids(),reason=$("reason").value.trim(),known=new Set(packet.paper.blocks.map(b=>b.bid));
+ if(!who||!v||!reason||es.some(e=>!known.has(e))||(v!=="insufficient"&&!es.length)||elapsed()<=0){$("status").textContent="Проверьте ID участника, время, вердикт, обоснование и ссылки на блоки.";return;}
+ pause();records[key()]={instance_id:key(),method:"manual",verdict:v,supporting_eids:es,rationale:reason,annotator_id:who,reviewer_id:null,changes_from_raw:[],review_status:"draft",human_minutes:Number((runtimes[key()]/60).toFixed(3))};persist();$("count").textContent="Сохранено "+Object.keys(records).length+" из "+packet.inputs.length;$("status").textContent=storageOK?"Запись сохранена.":"Запись сохранена в этой вкладке. Скачайте JSONL."; }
+for(const [i,r] of packet.inputs.entries()){const o=document.createElement("option");o.value=i;o.textContent=(i+1)+" / "+packet.inputs.length+" · "+r.instance_id;$("which").appendChild(o);}
+$("role").onchange=setOwner;$("person").onchange=setOwner;$("which").onchange=()=>{pause();position=Number($("which").value);load();};$("timer").onclick=()=>{if(!$("person").value.trim()){ $("status").textContent="Введите идентификатор участника.";return;}if(running===null){running=performance.now();displayTime();}else pause();};$("save").onclick=save;$("evidence").onchange=render;$("search").oninput=render;
+$("export").onclick=()=>{const rows=packet.inputs.map(r=>records[r.instance_id]).filter(Boolean);if(!rows.length){$("status").textContent="Сначала сохраните запись.";return;}const url=URL.createObjectURL(new Blob([rows.map(x=>JSON.stringify(x)).join("\n")+"\n"],{type:"application/x-ndjson"}));const a=document.createElement("a");a.href=url;a.download=$("role").value+".jsonl";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$("status").textContent="Скачано записей: "+rows.length;};
+window.addEventListener("pagehide",pause);setInterval(displayTime,500);setOwner();
+</script></html>

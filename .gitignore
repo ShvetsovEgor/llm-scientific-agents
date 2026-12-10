@@ -1,0 +1,30 @@
+# Never commit local secrets or environments
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+# Local runtime logs and generated predictions (keep folder via .gitkeep)
+logs/*.json
+logs/*.jsonl
+outputs/*.json
+outputs/*.jsonl
+# The released comparison needs its three traces and metric output in the repository.
+!logs/llm_raw.jsonl
+!logs/agent_raw.jsonl
+!logs/predictions.jsonl
+!outputs/provisional_scores.json
+
+!logs/hybrid_trace.jsonl
+!logs/independent_trace.jsonl
+!outputs/hybrid_predictions.jsonl
+!outputs/independent_predictions.jsonl
+!outputs/scores.json
+!logs/gvif_agent_v2.jsonl
+!logs/gvif_llm_qwen.jsonl

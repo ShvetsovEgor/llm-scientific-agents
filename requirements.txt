@@ -1,0 +1,5 @@
+torch==2.14.0
+transformers==5.19.0
+jsonschema==4.26.0
+pdfplumber==0.11.9
+openai==3.66.0

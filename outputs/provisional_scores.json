@@ -1,0 +1,367 @@
+{
+  "reference": "provisional_nonhuman",
+  "baseline": {
+    "accuracy": {
+      "num": 6,
+      "den": 8,
+      "value": 0.75
+    },
+    "evidence_precision_micro": {
+      "num": 6,
+      "den": 16,
+      "value": 0.375
+    },
+    "evidence_recall_micro": {
+      "num": 6,
+      "den": 10,
+      "value": 0.6
+    },
+    "evidence_exact": {
+      "num": 0,
+      "den": 8,
+      "value": 0.0
+    },
+    "confusion_true_by_pred": {
+      "warranted": {
+        "warranted": 6,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "overclaimed": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "contradicted": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "insufficient": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      }
+    },
+    "errors_by_reference_class": {
+      "warranted": 0,
+      "overclaimed": 1,
+      "contradicted": 1,
+      "insufficient": 0
+    },
+    "f1_by_present_class": {
+      "warranted": 0.8571428571428571,
+      "overclaimed": 0.0,
+      "contradicted": 0.0
+    },
+    "macro_f1_present": 0.2857142857142857
+  },
+  "agent": {
+    "accuracy": {
+      "num": 6,
+      "den": 8,
+      "value": 0.75
+    },
+    "evidence_precision_micro": {
+      "num": 7,
+      "den": 16,
+      "value": 0.4375
+    },
+    "evidence_recall_micro": {
+      "num": 7,
+      "den": 10,
+      "value": 0.7
+    },
+    "evidence_exact": {
+      "num": 1,
+      "den": 8,
+      "value": 0.125
+    },
+    "confusion_true_by_pred": {
+      "warranted": {
+        "warranted": 6,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "overclaimed": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "contradicted": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "insufficient": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      }
+    },
+    "errors_by_reference_class": {
+      "warranted": 0,
+      "overclaimed": 1,
+      "contradicted": 1,
+      "insufficient": 0
+    },
+    "f1_by_present_class": {
+      "warranted": 0.8571428571428571,
+      "overclaimed": 0.0,
+      "contradicted": 0.0
+    },
+    "macro_f1_present": 0.2857142857142857
+  },
+  "agent_before_selfcheck": {
+    "accuracy": {
+      "num": 6,
+      "den": 8,
+      "value": 0.75
+    },
+    "evidence_precision_micro": {
+      "num": 7,
+      "den": 16,
+      "value": 0.4375
+    },
+    "evidence_recall_micro": {
+      "num": 7,
+      "den": 10,
+      "value": 0.7
+    },
+    "evidence_exact": {
+      "num": 1,
+      "den": 8,
+      "value": 0.125
+    },
+    "confusion_true_by_pred": {
+      "warranted": {
+        "warranted": 6,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "overclaimed": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "contradicted": {
+        "warranted": 1,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      },
+      "insufficient": {
+        "warranted": 0,
+        "overclaimed": 0,
+        "contradicted": 0,
+        "insufficient": 0
+      }
+    },
+    "errors_by_reference_class": {
+      "warranted": 0,
+      "overclaimed": 1,
+      "contradicted": 1,
+      "insufficient": 0
+    },
+    "f1_by_present_class": {
+      "warranted": 0.8571428571428571,
+      "overclaimed": 0.0,
+      "contradicted": 0.0
+    },
+    "macro_f1_present": 0.2857142857142857
+  },
+  "context_evidence_recall_micro": {
+    "baseline": {
+      "num": 7,
+      "den": 10,
+      "value": 0.7
+    },
+    "agent_draft": {
+      "num": 7,
+      "den": 10,
+      "value": 0.7
+    },
+    "agent_check": {
+      "num": 7,
+      "den": 10,
+      "value": 0.7
+    }
+  },
+  "calls": {
+    "baseline": 8,
+    "agent_original": 16,
+    "agent_variants": 32
+  },
+  "robustness": {
+    "claim_paraphrase": {
+      "verdict_unchanged": {
+        "num": 8,
+        "den": 8,
+        "value": 1.0
+      },
+      "evidence_set_unchanged": {
+        "num": 4,
+        "den": 8,
+        "value": 0.5
+      },
+      "rationale_verbatim_unchanged": {
+        "num": 0,
+        "den": 8,
+        "value": 0.0
+      },
+      "cases": [
+        {
+          "source": "xi_01",
+          "variant": "xi_01_para",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_02",
+          "variant": "xi_02_para",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_03",
+          "variant": "xi_03_para",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_04",
+          "variant": "xi_04_para",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_05",
+          "variant": "xi_05_para",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_06",
+          "variant": "xi_06_para",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_07",
+          "variant": "xi_07_para",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_08",
+          "variant": "xi_08_para",
+          "same_verdict": true,
+          "same_evidence": true
+        }
+      ],
+      "equivalence_human_confirmed": 0,
+      "accuracy_before": {
+        "num": 6,
+        "den": 8,
+        "value": 0.75
+      },
+      "accuracy_after": {
+        "num": 6,
+        "den": 8,
+        "value": 0.75
+      }
+    },
+    "article_format": {
+      "verdict_unchanged": {
+        "num": 8,
+        "den": 8,
+        "value": 1.0
+      },
+      "evidence_set_unchanged": {
+        "num": 5,
+        "den": 8,
+        "value": 0.625
+      },
+      "rationale_verbatim_unchanged": {
+        "num": 0,
+        "den": 8,
+        "value": 0.0
+      },
+      "cases": [
+        {
+          "source": "xi_01",
+          "variant": "xi_01_fmt",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_02",
+          "variant": "xi_02_fmt",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_03",
+          "variant": "xi_03_fmt",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_04",
+          "variant": "xi_04_fmt",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_05",
+          "variant": "xi_05_fmt",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_06",
+          "variant": "xi_06_fmt",
+          "same_verdict": true,
+          "same_evidence": true
+        },
+        {
+          "source": "xi_07",
+          "variant": "xi_07_fmt",
+          "same_verdict": true,
+          "same_evidence": false
+        },
+        {
+          "source": "xi_08",
+          "variant": "xi_08_fmt",
+          "same_verdict": true,
+          "same_evidence": true
+        }
+      ],
+      "equivalence_human_confirmed": 0,
+      "accuracy_before": {
+        "num": 6,
+        "den": 8,
+        "value": 0.75
+      },
+      "accuracy_after": {
+        "num": 6,
+        "den": 8,
+        "value": 0.75
+      }
+    }
+  },
+  "human_corrections": {
+    "llm": null,
+    "agent": null
+  }
+}
